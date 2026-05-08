@@ -28,11 +28,24 @@ HISTORY_FILE = DATA_DIR / "history.json"
 def fetch_listings(url):
     """Fetch listings from Otodom and parse __NEXT_DATA__ JSON."""
     headers = {
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9,pl;q=0.8",
+        "Accept-Encoding": "gzip, deflate, br",
+        "DNT": "1",
+        "Connection": "keep-alive",
+        "Upgrade-Insecure-Requests": "1",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Cache-Control": "max-age=0",
+        "Referer": "https://www.google.com/",
     }
 
     try:
         resp = requests.get(url, headers=headers, timeout=30)
+        if resp.status_code == 403:
+            raise Exception(f"Access denied (403). Otodom is blocking this request. Headers may need updating or IP may be rate-limited.")
         resp.raise_for_status()
     except requests.RequestException as e:
         raise Exception(f"Failed to fetch Otodom URL: {e}")
